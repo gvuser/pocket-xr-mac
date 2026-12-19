@@ -82,6 +82,9 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private var glassesLeftUsbSinceRemoval = false
     /// "Waiting for the glasses' display" was logged since the displays were removed.
     private var displayWaitLogged = false
+    /// The glasses' display, wired up but off the desktop (DisplayPresence): Stop Extending in Screen Mirroring took it.
+    /// Nil while it is on the desktop, or not wired up at all.
+    private var glassesOffDesktop: DisplayPresence.Id?
     /// When the glasses' display was last seen to go, nil while it is there.
     private var glassesGoneSince: Double?
     /// Looks again at a screen named "Air" while no Air is on USB yet (see screensChanged).
@@ -254,16 +257,23 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             // moves their windows back to the Mac's own screen. Not at once: a 3D switch takes the glasses' display
             // away for about 4 s (3.6 s seen on the Aura).
             if glassesGoneSince == nil { glassesGoneSince = ProcessInfo.processInfo.systemUptime }
-            if displays != nil { checkGlassesStillGone(after: Self.displayGoneGraceS) }
+            // Off the desktop, the virtual displays stay: removing them can bring the glasses back (macOS keeps the
+            // choice for the set of displays, which they are part of) and that started Pocket XR again in a loop.
+            // Once the glasses are put back with Extend Display, the picture comes back with no restart.
+            if checkOffDesktop(found: found) == nil, displays != nil { checkGlassesStillGone(after: Self.displayGoneGraceS) }
             if displaysWereRemoved, found != nil, !displayWaitLogged {
                 displayWaitLogged = true
                 plog("glasses: still on USB, but macOS lists no display for them (mirrored, turned off, asleep, or taken off the desktop by "
-                     + "Control Center's Screen Mirroring); waiting for their display to come back")
+                     + "Stop Extending in Screen Mirroring); waiting for their display to come back")
             }
             updateStatus()
             return
         }
         glassesGoneSince = nil
+        if glassesOffDesktop != nil {
+            glassesOffDesktop = nil
+            plog("glasses display: back on the desktop")
+        }
         unmirrorScreens()
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in MainActor.assumeIsolated { _ = self?.unmirrorScreens() } }
         if displaysWereRemoved, Bundle.main.bundleURL.pathExtension == "app" {
@@ -481,6 +491,8 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             MainActor.assumeIsolated {
                 guard let self, !self.quitting, self.displays != nil, NSScreen.glasses == nil,
                       let since = self.glassesGoneSince else { return }
+                // Taken off the desktop since: kept until the glasses' display is back (see screensChanged).
+                if self.checkOffDesktop(found: Glasses.detect(UsbDevices.list())) != nil { return }
                 let gone = ProcessInfo.processInfo.systemUptime - since
                 let pluggedIn = Glasses.detect(UsbDevices.list()) != nil
                 let changingMode = self.state.busy || ProcessInfo.processInfo.systemUptime - self.modeAskedAt < 45
@@ -504,6 +516,28 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
                 self.state.capturing = 0
             }
         }
+    }
+
+    /// Whether the glasses' display is wired up but off the desktop (DisplayPresence), noted in glassesOffDesktop and
+    /// logged when that changes. [found] is the glasses on USB.
+    @discardableResult
+    private func checkOffDesktop(found: Glasses?) -> DisplayPresence.Id? {
+        let connected = WiredDisplays.connected()
+        let online = WiredDisplays.online()
+        let off = DisplayPresence.offDesktopGlasses(glassesOnUsb: found != nil, glassesScreenListed: NSScreen.glasses != nil,
+                                                    connected: connected, online: online)
+        if off != glassesOffDesktop {
+            if let id = off {
+                plog("glasses display: wired up (\(id)) but off the desktop, most likely by Stop Extending in Screen "
+                     + "Mirroring. The virtual displays stay. To put it back: Screen Mirroring in the menu bar, the glasses, "
+                     + "Extend Display")
+            } else if glassesOffDesktop != nil {
+                plog("glasses display: no longer wired up off the desktop (wired: \(connected), listed: \(online))")
+            }
+            glassesOffDesktop = off
+            updateStatus()
+        }
+        return off
     }
 
     /// The virtual displays and their captures, made once a session (see VirtualDisplays).
@@ -1455,7 +1489,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             plog("restart: held back, Pocket XR started itself again \(earlier.count) times in \(Int(RestartGuard.windowS)) s. "
                  + "The glasses' display goes each time Pocket XR adds its screens, most likely because Control "
                  + "Center's Screen Mirroring took it off the desktop for this set of displays (macOS keeps that choice). "
-                 + "Open Control Center, Screen Mirroring, choose the glasses and Extend Display, then use Restart in the menu")
+                 + "In the menu bar, open Screen Mirroring, click the glasses and choose Extend Display, then use Restart in the menu")
             updateStatus()
             return false
         }
@@ -1784,8 +1818,11 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private func updateStatus() {
         guard !quitting else { return }
         let line: String
-        if autoRestartsHeld {
-            line = String(localized: "The glasses' display keeps going away. Open Control Center, Screen Mirroring, choose the glasses and Extend Display, then Restart.",
+        if glassesOffDesktop != nil {
+            line = String(localized: "The glasses' display is off the desktop. In the menu bar, open Screen Mirroring (also in Control Center), click the glasses and choose Extend Display.",
+                          comment: "Menu status: the glasses are plugged in but Stop Extending in Screen Mirroring took their display off the desktop.")
+        } else if autoRestartsHeld {
+            line = String(localized: "The glasses' display keeps going away. In the menu bar, open Screen Mirroring (also in Control Center), click the glasses and choose Extend Display, then Restart.",
                           comment: "Menu status: Pocket XR stopped restarting itself because the glasses' display disappears each time.")
         } else if let name = state.glassesName {
             var parts = [name]

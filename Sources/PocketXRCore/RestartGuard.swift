@@ -8,7 +8,7 @@ import Foundation
 /// that, permanently, for the set "Mac's monitor + glasses + Pocket XR's virtual display". Each time Pocket XR made its
 /// virtual display (the same vendor, product and serial every time) macOS matched the set and took the glasses away;
 /// 25 s later the virtual display was removed, the glasses came back, and Pocket XR started again, every 27 s without
-/// end. Control Center, Screen Mirroring, the glasses, Extend Display undoes it. A restart asked for by the person (the menu's Restart) is not counted and is always allowed.
+/// end. Screen Mirroring (menu bar or Control Center), the glasses, Extend Display undoes it. A restart asked for by the person (the menu's Restart) is not counted and is always allowed.
 public enum RestartGuard {
     /// At most this many automatic restarts within [windowS] seconds.
     public static let most = 3

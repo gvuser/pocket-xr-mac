@@ -8531,19 +8531,36 @@
         }
       }
     },
-    "The glasses' display keeps going away. Open Control Center, Screen Mirroring, choose the glasses and Extend Display, then Restart.": {
-      "comment": "Menu status: Pocket XR stopped restarting itself because the glasses' display disappears each time.",
+    "The glasses' display is off the desktop. In the menu bar, open Screen Mirroring (also in Control Center), click the glasses and choose Extend Display.": {
+      "comment": "Menu status: the glasses are plugged in but Stop Extending in Screen Mirroring took their display off the desktop.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The glasses' display keeps going away. Open Control Center, Screen Mirroring, choose the glasses and Extend Display, then Restart."
+            "value": "The glasses' display is off the desktop. In the menu bar, open Screen Mirroring (also in Control Center), click the glasses and choose Extend Display."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'écran des lunettes disparaît sans cesse. Ouvrez le Centre de contrôle, Recopie de l'écran, choisissez les lunettes et Étendre l'écran, puis Redémarrer."
+            "value": "L'écran des lunettes n'est plus sur le bureau. Dans la barre des menus, ouvrez Recopie de l'écran (aussi dans le Centre de contrôle), cliquez sur les lunettes et choisissez Étendre l'écran."
+          }
+        }
+      }
+    },
+    "The glasses' display keeps going away. In the menu bar, open Screen Mirroring (also in Control Center), click the glasses and choose Extend Display, then Restart.": {
+      "comment": "Menu status: Pocket XR stopped restarting itself because the glasses' display disappears each time.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The glasses' display keeps going away. In the menu bar, open Screen Mirroring (also in Control Center), click the glasses and choose Extend Display, then Restart."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'écran des lunettes disparaît sans cesse. Dans la barre des menus, ouvrez Recopie de l'écran (aussi dans le Centre de contrôle), cliquez sur les lunettes et choisissez Étendre l'écran, puis Redémarrer."
           }
         }
       }
