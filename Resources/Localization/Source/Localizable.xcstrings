@@ -8531,6 +8531,23 @@
         }
       }
     },
+    "The glasses' display keeps going away. Open Control Center, Screen Mirroring, choose the glasses and Extend Display, then Restart.": {
+      "comment": "Menu status: Pocket XR stopped restarting itself because the glasses' display disappears each time.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The glasses' display keeps going away. Open Control Center, Screen Mirroring, choose the glasses and Extend Display, then Restart."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'écran des lunettes disparaît sans cesse. Ouvrez le Centre de contrôle, Recopie de l'écran, choisissez les lunettes et Étendre l'écran, puis Redémarrer."
+          }
+        }
+      }
+    },
     "The glasses' settings link is not open yet, so Steady mode cannot be turned on or off. It opens a few seconds after the glasses are plugged in.": {
       "comment": "Settings > Glasses: Steady mode waits for the settings link.",
       "localizations": {
